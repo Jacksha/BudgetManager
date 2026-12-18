@@ -1,70 +1,77 @@
 # Budget Manager
 
-A personal finance web application developed as a final thesis project at VSITE, Zagreb.
+**A full-stack personal finance application built with .NET 8, Blazor and SQL Server.**
 
-**Status:** Deployed and functional; documentation and further testing in progress.  
-**Live application:** https://jacksha-001-site1.ctempurl.com/
+Budget Manager helps users record income and expenses, organize transactions into categories, set monthly spending limits, and explore spending patterns on a dashboard. It was designed, developed, and deployed as my final thesis project at VSITE (College for Information Technologies), Zagreb.
 
-## Overview
+[**Live application**](https://jacksha-001-site1.ctempurl.com/) · [**Source code**](https://github.com/Jacksha/BudgetManager)
 
-Budget Manager lets registered users track income and expenses, organize transactions into categories, define monthly spending limits, and review their finances on an interactive dashboard. Each user's financial data is isolated from other accounts.
+> **Project status:** Deployed and functional. Additional automated tests and UI improvements are planned.
 
-## Technology Stack
-
-- C# / .NET 8 and Blazor Web App (Interactive Server)
-- ASP.NET Core Identity
-- Entity Framework Core and Microsoft SQL Server
-- MailKit and Brevo SMTP for transactional email
-- Bootstrap, HTML, CSS, and JavaScript interop
-- IIS / ASP.NET Core Module on SmarterASP.NET
-
-## Features
-
-### Accounts
-
-- Registration and sign-in through ASP.NET Core Identity
-- Email confirmation required before sign-in
-- Confirmation and password-reset email sending via SMTP
-- Optional user display name
-- User-specific financial records and protected application pages
-
-### Categories and Transactions
-
-- Create, edit, and delete categories
-- Record income and expenses with amount, date, category, and optional description
-- Unified Add/Edit transaction form and confirmation before deletion
-- Monthly navigation, filtering by category and transaction type, and description search
-
-### Budgets
-
-- Monthly spending limits per category
-- One-time and recurring ("Every month") budgets
-- Editing and ending recurring budgets while preserving historical values
-- Unified Add/Edit form and confirmation before deletion or ending a budget
+## Screenshots
 
 ### Dashboard
 
-- Monthly income, expenses, and balance
-- Month-to-month navigation
-- Expenses by category with integrated budget status
-- Green indicators for spending within limits and red indicators for over-budget amounts
-- Remaining or exceeded budget amounts
-- Animated donut chart for expense distribution
+Track monthly income, expenses, balance, category-level spending, and budget status, including overspending indicators.
 
-## Architecture
+![Budget Manager dashboard with monthly overview and expense distribution](docs/screenshots/dashboard.png)
 
-The application separates Blazor UI components, business logic in services, and EF Core data access. ASP.NET Core Identity manages user accounts. The app uses `IDbContextFactory<ApplicationDbContext>` for database context creation.
+### Transactions
 
-Recurring budget rules preserve their historical validity: modifying a recurring budget closes the previous rule and begins a new one. The end date is exclusive.
+Create and edit transactions, navigate between months, and filter by category, transaction type, or description.
+
+![Budget Manager transactions with filters and entry form](docs/screenshots/transactions.png)
+
+### Budgets
+
+Set monthly limits by category. Budgets may apply to one month or recur until they are changed or stopped.
+
+![Budget Manager budget editor and monthly budget list](docs/screenshots/budgets.png)
+
+### Categories
+
+Manage personal income and expense categories.
+
+![Budget Manager category management page](docs/screenshots/categories.png)
+
+<details>
+<summary>Login screen</summary>
+
+![Budget Manager login screen](docs/screenshots/login.png)
+
+</details>
+
+## Technology Stack
+
+| Area | Technologies |
+| --- | --- |
+| Backend and UI | C#, .NET 8, ASP.NET Core, Blazor Web App (Interactive Server) |
+| Data | Entity Framework Core, Microsoft SQL Server |
+| Authentication | ASP.NET Core Identity |
+| Frontend | Bootstrap, HTML, CSS, JavaScript interop |
+| Email | MailKit, Brevo SMTP |
+| Hosting | IIS / ASP.NET Core Module on SmarterASP.NET |
+
+## Key Features
+
+- **User accounts:** registration, email verification, sign-in and password reset with ASP.NET Core Identity.
+- **Data isolation:** transactions, categories and budgets are scoped to the signed-in user.
+- **Transactions:** create, update and delete income/expense records; monthly navigation, filters and search.
+- **Categories:** user-defined categories for organizing financial records.
+- **Budgets:** one-time and recurring monthly spending limits, with edits preserving prior periods.
+- **Dashboard:** monthly totals, expense distribution, budget utilization and overspending indicators.
+
+## Design and Architecture
+
+The application separates Blazor UI components, business logic in services, and EF Core database access. It uses `IDbContextFactory<ApplicationDbContext>` to create database contexts, and ASP.NET Core Identity for account management.
+
+![Logical architecture of Budget Manager](docs/screenshots/architecture.png)
+
+One of the more interesting business rules concerns **recurring budgets**: when a recurring limit is changed, the previous rule is closed and a new rule begins, preserving the historical budget values. The end date is exclusive.
 
 ## Run Locally
 
-### Prerequisites
-
-- .NET 8 SDK
-- Visual Studio 2022 or compatible .NET development environment
-- SQL Server or SQL Server LocalDB
-- SMTP account and verified sender address to test email confirmation
+**Prerequisites:** .NET 8 SDK, SQL Server or SQL Server LocalDB, and an SMTP account with a verified sender address if you want to test registration emails.
 
 1. Clone the repository:
 
@@ -72,15 +79,15 @@ Recurring budget rules preserve their historical validity: modifying a recurring
    git clone https://github.com/Jacksha/BudgetManager.git
    ```
 
-2. Open the solution and configure `ConnectionStrings:DefaultConnection` for your local database.
-3. Apply EF Core migrations, for example in Package Manager Console:
+2. Open the solution in Visual Studio or another compatible .NET development environment.
+3. Set `ConnectionStrings:DefaultConnection` to your local SQL Server database.
+4. Apply EF Core migrations, for example in Visual Studio's Package Manager Console:
 
    ```powershell
    Update-Database
    ```
 
-4. Configure SMTP settings. The application reads `Smtp:Host`, `Smtp:Port`, `Smtp:FromEmail`, `Smtp:Username`, and `Smtp:Password`. The sender must be verified with the chosen provider. For Brevo, use `smtp-relay.brevo.com` on port `587` with STARTTLS.
-5. Store the SMTP login and key in **.NET User Secrets**, not in source-controlled files. In Visual Studio, right-click the project and select **Manage User Secrets**:
+5. Configure `Smtp:Host`, `Smtp:Port`, and `Smtp:FromEmail`. Store SMTP credentials in **.NET User Secrets**, not in committed configuration files. For example:
 
    ```json
    {
@@ -91,29 +98,20 @@ Recurring budget rules preserve their historical validity: modifying a recurring
    }
    ```
 
-6. Run the application. Registration confirmation requires a working SMTP configuration.
+6. Run the application. Account confirmation requires working SMTP settings.
 
-**Never commit real SQL credentials, SMTP keys, or production configuration.**
+**Security note:** Never commit real connection strings, SQL passwords, SMTP credentials or production configuration.
 
 ## Deployment
 
-The application is deployed to SmarterASP.NET via Visual Studio Web Deploy, using a hosted SQL Server database.
+The deployed version uses IIS hosting with a hosted SQL Server database. The production database schema was applied through an EF Core migration SQL script. Server-specific secrets and connection strings are kept outside source control.
 
-- The production database schema was created using an EF Core migration SQL script.
-- Production SQL and SMTP credentials are configured in the server-only `appsettings.Production.json` file, which must remain outside source control.
-- A root-level `web.config` in the project preserves the hosting-specific IIS settings (`anonymousAuthentication` enabled, `basicAuthentication` disabled) during publication.
-- Keep **Remove additional files at destination** unchecked and verify the server-only production configuration after publishing.
-- Leave the Publish profile's **Use this connection string at runtime** options unchecked; the application reads its production configuration instead.
+## Possible Improvements
 
-Registration, email confirmation, and sign-in have been tested successfully on the deployed application.
+- Expand automated testing coverage.
+- Improve responsive layout and usability.
+- Add more reporting and financial insights.
 
-## Further Work
+## About
 
-- Additional validation and automated tests
-- Further responsive-layout and usability improvements
-- Additional financial reports and statistics
-
-## Author
-
-**Dario Jakovljević**  
-Final thesis project — VSITE, Zagreb.
+Developed by **Dario Jakovljević** as a final thesis project at VSITE, Zagreb (2026).
