@@ -4,7 +4,7 @@
 
 Budget Manager helps users record income and expenses, organize transactions into categories, set monthly spending limits, and explore spending patterns on a dashboard. It was designed, developed, and deployed as my final thesis project at VSITE (College for Information Technologies), Zagreb.
 
-[**Live application**](https://jacksha-001-site1.ctempurl.com/) · [**Source code**](https://github.com/Jacksha/BudgetManager)
+[**Live application**]([[https://mybudgetmanager.eu/]]) · [**Source code**](https://github.com/Jacksha/BudgetManager)
 
 > **Project status:** Deployed and functional. Additional automated tests and UI improvements are planned.
 
